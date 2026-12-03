@@ -58,7 +58,7 @@ Glass {
 
                 Txt {
                     Layout.fillWidth: true
-                    text: Power.hasBattery ? `${Math.round(Power.level * 100)}%${Power.charging ? " · charging" : ""}${Power.timeLeft > 0 ? " · " + Power.fmtTime(Power.timeLeft) + (Power.charging ? " to full" : " left") : ""}` : Qt.formatDate(new Date(), "dddd d MMMM")
+                    text: Power.hasBattery ? `${Math.round(Power.level * 100)}%${Power.charging ? " · charging" : ""}${Power.timeLeft > 0 ? " · " + Power.fmtTime(Power.timeLeft) + (Power.charging ? " to full" : " left") : ""}${Power.watts > 0.1 ? " · " + Power.watts.toFixed(1) + " W" : ""}` : Qt.formatDate(new Date(), "dddd d MMMM")
                     role: "bodyS"
                     color: Colours.fgSurfaceVariant
                 }
@@ -91,12 +91,24 @@ Glass {
             visible: root.page === "main"
             spacing: 12
 
-            Slider {
+            RowLayout {
                 Layout.fillWidth: true
-                icon: Audio.icon
-                value: Audio.muted ? 0 : Audio.volume
-                showValue: true
-                onMoved: v => Audio.setVolume(v)
+                spacing: 8
+
+                Slider {
+                    Layout.fillWidth: true
+                    icon: Audio.icon
+                    value: Audio.muted ? 0 : Audio.volume
+                    showValue: true
+                    onMoved: v => Audio.setVolume(v)
+                }
+
+                IconButton {
+                    icon: "tune"
+                    variant: "tonal"
+                    size: 36
+                    onClicked: root.page = "audio"
+                }
             }
 
             Slider {
@@ -160,8 +172,8 @@ Glass {
                     Layout.fillWidth: true
                     icon: "nightlight"
                     label: "Night light"
-                    sublabel: NightLight.enabled ? `${NightLight.temperature} K` : "off"
-                    active: NightLight.enabled
+                    sublabel: NightLight.active ? `${NightLight.temperature} K` : NightLight.scheduled ? `from ${NightLight.startLabel}` : "off"
+                    active: NightLight.active
                     onClicked: NightLight.toggle()
                 }
 
@@ -186,6 +198,12 @@ Glass {
         WifiPage {
             Layout.fillWidth: true
             visible: root.page === "wifi"
+            onBack: root.page = "main"
+        }
+
+        AudioPage {
+            Layout.fillWidth: true
+            visible: root.page === "audio"
             onBack: root.page = "main"
         }
 

@@ -133,6 +133,7 @@ if crested then
     hl.bind("SHIFT + Print", crest("screenshotRegion"))
     hl.bind("CTRL + Print", crest("screenshotScreen"))
     hl.bind(mod .. " + SHIFT + S", crest("screenshotRegion"))
+    hl.bind(mod .. " + SHIFT + T", crest("screenshotText"))
     hl.bind(mod .. " + ALT + R", crest("recordRegion"))
 else
     hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd("pkill fuzzel || fuzzel"), { release = true })

@@ -484,10 +484,42 @@ Item {
                 }
 
                 Icon {
+                    visible: !Audio.bluetooth
                     name: Audio.icon
                     size: 19
                     fill: 1
                     color: Colours.fgSurface
+                }
+
+                // bluetooth headphones: show the device's battery in place
+                // of the volume icon, with the codec beside it
+                Row {
+                    visible: Audio.bluetooth
+                    spacing: 3
+
+                    Icon {
+                        name: Audio.muted ? "headset_off" : "headphones"
+                        size: 19
+                        fill: 1
+                        color: (Bt.audioDevice?.batteryAvailable ?? false) && Bt.audioDevice.battery < 0.15 ? Colours.error : Colours.fgSurface
+                    }
+
+                    Txt {
+                        visible: Bt.audioDevice?.batteryAvailable ?? false
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Math.round((Bt.audioDevice?.battery ?? 0) * 100) + "%"
+                        role: "labelM"
+                        elide: Text.ElideNone
+                    }
+
+                    Txt {
+                        visible: Audio.codec !== ""
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Audio.codec
+                        role: "labelS"
+                        color: Colours.fgSurfaceVariant
+                        elide: Text.ElideNone
+                    }
                 }
 
                 Row {

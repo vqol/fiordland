@@ -18,7 +18,8 @@ Singleton {
     property string pending: ""
     property string pendingKind: ""
     property bool canRecord: Config.demo
-    readonly property bool busy: selecting || shooter.running || recorder.running
+    property bool canOcr: Config.demo
+    readonly property bool busy: selecting || shooter.running || recorder.running || reader.running
 
     readonly property string common: `
 pick() {
@@ -52,6 +53,19 @@ uri() { printf 'file://%s\\n' "$1" | sed 's/ /%20/g'; }
         boxer.running = true;
     }
 
+    // select a region, run tesseract over it and copy the text. the image
+    // only lives in a private temp file and is gone once read
+    function text(): void {
+        if (Config.demo || busy || !canOcr)
+            return;
+        pending = "region";
+        pendingKind = "text";
+        selecting = true;
+        if (Panels.open)
+            Panels.close();
+        boxer.running = true;
+    }
+
     function record(mode: string): void {
         if (Config.demo)
             return;
@@ -77,7 +91,26 @@ uri() { printf 'file://%s\\n' "$1" | sed 's/ /%20/g'; }
         const [dim, accent, fill] = slurpColours();
         const output = Hyprland.focusedMonitor?.name ?? "";
         const env = ["env", `mode=${pending}`, `out=${output}`, `boxes=${boxes}`, `dim=${dim}`, `accent=${accent}`, `fill=${fill}`];
-        if (pendingKind === "shot") {
+        if (pendingKind === "text") {
+            reader.command = env.concat(["sh", "-c", root.common + `
+g=$(choose) || exit 2
+[ -n "$g" ] || exit 2
+tmp=$(mktemp --suffix=.png) || exit 1
+trap 'rm -f "$tmp"' EXIT
+sleep 0.05
+grim -s 2 -g "$g" "$tmp" || exit 1
+txt=$(tesseract "$tmp" - -l "\${CREST_OCR_LANG:-eng}" --psm 6 2>/dev/null | sed -e 's/[[:space:]]*$//' -e '/./,$!d')
+if [ -z "$(printf '%s' "$txt" | tr -d '[:space:]')" ]; then
+  notify-send -a "Text capture" -i edit-find "No text found" "Try selecting a larger area"
+  exit 3
+fi
+printf '%s' "$txt" | wl-copy --type text/plain
+n=$(printf '%s\n' "$txt" | wc -l)
+preview=$(printf '%s' "$txt" | head -c 160)
+notify-send -a "Text capture" -i edit-copy "Copied $n line$([ "$n" = 1 ] || echo s) of text" "$preview"
+`]);
+            reader.running = true;
+        } else if (pendingKind === "shot") {
             shooter.command = env.concat(["sh", "-c", root.common + `
 dir=$(pick PICTURES Pictures Screenshots) || exit 1
 file=$dir/$(date +%Y-%m-%d_%H-%M-%S).png
@@ -170,6 +203,18 @@ echo "$file"
         running: !Config.demo
         command: ["sh", "-c", "command -v wf-recorder >/dev/null"]
         onExited: code => root.canRecord = code === 0
+    }
+
+    Process {
+        running: !Config.demo
+        command: ["sh", "-c", "command -v tesseract >/dev/null && ls /usr/share/tessdata/*.traineddata >/dev/null 2>&1"]
+        onExited: code => root.canOcr = code === 0
+    }
+
+    Process {
+        id: reader
+
+        onExited: root.selecting = false
     }
 
     Process {
