@@ -113,6 +113,13 @@ Singleton {
     component NightLightOptions: JsonObject {
         property bool enabled: false
         property int temperature: 4500
+        // "off" (manual only), "sun" (sunset to sunrise) or "custom"
+        property string schedule: "off"
+        property string start: "20:00"
+        property string end: "07:00"
+        // leave at 0/0 to guess the location from the time zone
+        property real latitude: 0
+        property real longitude: 0
     }
 
     component LockOptions: JsonObject {

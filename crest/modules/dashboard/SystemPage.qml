@@ -118,6 +118,75 @@ ColumnLayout {
 
     Rectangle {
         Layout.fillWidth: true
+        visible: Power.hasBattery
+        implicitHeight: 64
+        radius: Style.rLgInc
+        color: Colours.alpha(Colours.surfaceContainerHighest, 0.5)
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 18
+            anchors.rightMargin: 18
+            spacing: 18
+
+            Icon {
+                name: Power.icon
+                size: 26
+                fill: 1
+                color: Power.level < 0.15 && !Power.charging ? Colours.error : Colours.primary
+            }
+
+            Stat {
+                label: Power.charging ? "charging" : "battery"
+                value: `${Math.round(Power.level * 100)}%`
+            }
+
+            Stat {
+                label: Power.charging ? "charge rate" : "draw"
+                value: Power.watts > 0.1 ? `${Power.watts.toFixed(1)} W` : "–"
+            }
+
+            Stat {
+                label: "health"
+                value: Power.healthKnown ? `${Math.round(Power.health * 100)}%` : "–"
+                warn: Power.healthKnown && Power.health < 0.7
+            }
+
+            Stat {
+                Layout.fillWidth: true
+                label: "capacity"
+                value: Power.capacityWh > 0 ? `${Power.energyWh.toFixed(1)} / ${Power.capacityWh.toFixed(1)} Wh` : "–"
+            }
+        }
+    }
+
+    component Stat: ColumnLayout {
+        id: stat
+
+        property string label
+        property string value
+        property bool warn: false
+
+        spacing: 0
+
+        Txt {
+            text: stat.value
+            role: "titleS"
+            emphasis: true
+            color: stat.warn ? Colours.error : Colours.fgSurface
+            elide: Text.ElideNone
+        }
+
+        Txt {
+            text: stat.label
+            role: "labelS"
+            color: Colours.fgSurfaceVariant
+            elide: Text.ElideNone
+        }
+    }
+
+    Rectangle {
+        Layout.fillWidth: true
         implicitHeight: 112
         radius: Style.rLgInc
         color: Colours.alpha(Colours.surfaceContainerHighest, 0.5)

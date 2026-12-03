@@ -470,11 +470,67 @@ Rectangle {
                             SettingRow {
                                 icon: "nightlight"
                                 title: "night light"
-                                subtitle: NightLight.enabled ? `${NightLight.temperature} K` : "warmer colours in the evening"
+                                subtitle: NightLight.scheduled ? (NightLight.active ? `on until ${NightLight.endLabel}` : `starts at ${NightLight.startLabel}`) : NightLight.enabled ? `${NightLight.temperature} K` : "warmer colours in the evening"
 
                                 Switch {
+                                    visible: !NightLight.scheduled
                                     checked: NightLight.enabled
                                     onToggled: NightLight.toggle()
+                                }
+                            }
+
+                            SettingRow {
+                                icon: "schedule"
+                                title: "night light schedule"
+                                subtitle: NightLight.schedule === "sun" ? `${NightLight.startLabel} to ${NightLight.endLabel}${NightLight.guessed ? ", location guessed from your time zone" : ""}` : NightLight.schedule === "custom" ? "pick the times below" : "only when you turn it on"
+
+                                Segmented {
+                                    size: 36
+                                    options: [{ id: "off", label: "manual" }, { id: "sun", label: "sunset" }, { id: "custom", label: "custom" }]
+                                    current: NightLight.schedule
+                                    onPicked: id => Config.nightLight.schedule = id
+                                }
+                            }
+
+                            SettingRow {
+                                visible: NightLight.schedule === "custom"
+                                icon: "bedtime"
+                                title: "custom times"
+                                subtitle: "24 hour, like 20:00 to 07:00"
+
+                                Row {
+                                    spacing: 8
+
+                                    TimeBox {
+                                        text: Config.nightLight.start
+                                        onCommit: t => Config.nightLight.start = t
+                                    }
+
+                                    Txt {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: "to"
+                                        role: "bodyM"
+                                        color: Colours.fgSurfaceVariant
+                                    }
+
+                                    TimeBox {
+                                        text: Config.nightLight.end
+                                        onCommit: t => Config.nightLight.end = t
+                                    }
+                                }
+                            }
+
+                            SettingRow {
+                                visible: NightLight.schedule !== "off"
+                                icon: "thermostat"
+                                title: "warmth"
+                                subtitle: `${NightLight.temperature} K`
+
+                                Segmented {
+                                    size: 36
+                                    options: [{ id: "5000", label: "light" }, { id: "4500", label: "medium" }, { id: "3500", label: "warm" }]
+                                    current: String(Config.nightLight.temperature)
+                                    onPicked: id => Config.nightLight.temperature = parseInt(id)
                                 }
                             }
                         }
@@ -966,6 +1022,36 @@ Rectangle {
                 width: parent.width
                 spacing: 0
             }
+        }
+    }
+
+    component TimeBox: Rectangle {
+        id: box
+
+        property string text
+        signal commit(string value)
+
+        width: 76
+        height: 40
+        radius: 20
+        color: Colours.surfaceContainerHigh
+
+        TextInput {
+            id: field
+
+            anchors.centerIn: parent
+            width: parent.width - 20
+            horizontalAlignment: TextInput.AlignHCenter
+            text: box.text
+            color: acceptableInput ? Colours.fgSurface : Colours.error
+            font.family: Style.font
+            font.pixelSize: 15
+            maximumLength: 5
+            validator: RegularExpressionValidator {
+                regularExpression: /^([01]?\d|2[0-3]):[0-5]\d$/
+            }
+            onEditingFinished: if (acceptableInput)
+                box.commit(text)
         }
     }
 
