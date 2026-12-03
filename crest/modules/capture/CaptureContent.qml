@@ -41,6 +41,8 @@ Glass {
             go(modes[i].id);
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
             go(Config.capture.mode);
+        } else if (event.key === Qt.Key_T && Capture.canOcr) {
+            Capture.text();
         } else if (event.key === Qt.Key_Tab) {
             if (Capture.canRecord)
                 kind = kind === "shot" ? "record" : "shot";
@@ -147,6 +149,14 @@ Glass {
             checkable: true
             checked: Config.capture.audio
             onClicked: Config.capture.audio = !Config.capture.audio
+        }
+
+        IconButton {
+            visible: root.kind === "shot" && Capture.canOcr
+            size: 48
+            icon: "document_scanner"
+            variant: "tonal"
+            onClicked: Capture.text()
         }
 
         IconButton {

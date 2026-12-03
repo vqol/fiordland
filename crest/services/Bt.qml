@@ -22,6 +22,8 @@ Singleton {
     readonly property var connected: devices.filter(d => d.connected)
     readonly property var paired: devices.filter(d => d.paired).sort((a, b) => (b.connected - a.connected) || a.name.localeCompare(b.name))
     readonly property var nearby: devices.filter(d => !d.paired && (d.pairing || root.named(d))).sort((a, b) => (b.pairing - a.pairing) || a.name.localeCompare(b.name)).slice(0, 12)
+    // the bluetooth device the default sink plays through, if any
+    readonly property var audioDevice: Audio.bluetooth ? find(Audio.btAddress) : null
     readonly property string label: connected.length === 1 ? connected[0].name : connected.length > 1 ? `${connected.length} devices` : (enabled ? "on" : "off")
 
     property bool pageOpen: false
@@ -117,7 +119,10 @@ Singleton {
         if (d.address === failedAddress)
             return "couldn't pair, try again";
         if (d.connected)
-            return d.batteryAvailable ? `connected · ${Math.round(d.battery * 100)}%` : "connected";
+        {
+            const codec = d.address === Audio.btAddress && Audio.codec ? ` · ${Audio.codec}` : "";
+            return d.batteryAvailable ? `connected · ${Math.round(d.battery * 100)}%${codec}` : `connected${codec}`;
+        }
         return d.paired ? "saved" : d.address;
     }
 

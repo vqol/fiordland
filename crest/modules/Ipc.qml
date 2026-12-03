@@ -238,6 +238,10 @@ Scope {
             Capture.stop();
         }
 
+        function text(): void {
+            Capture.text();
+        }
+
         function isRecording(): bool {
             return Capture.recording;
         }
@@ -271,6 +275,12 @@ Scope {
         appid: "crest"
         name: "screenshotScreen"
         onPressed: Capture.shot("screen")
+    }
+
+    GlobalShortcut {
+        appid: "crest"
+        name: "screenshotText"
+        onPressed: Capture.text()
     }
 
     GlobalShortcut {

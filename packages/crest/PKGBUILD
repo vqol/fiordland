@@ -16,7 +16,9 @@ depends=('quickshell' 'qt6-declarative' 'qt6-imageformats' 'qt6-svg' 'hyprland'
 optdepends=('fprintd: fingerprint unlock for the lock screen'
             'noto-fonts-emoji: colour emoji in the launcher'
             'libpulse: record desktop audio with screen recordings'
-            'kitty: terminal colours that follow the shell')
+            'kitty: terminal colours that follow the shell'
+            'tesseract: copy text out of a screen region'
+            'tesseract-data-eng: English text recognition for text capture')
 conflicts=('caelestia-shell' 'caelestia-shell-git')
 replaces=('caelestia-shell')
 source=("crest-$pkgver.tar.gz")

@@ -9,7 +9,11 @@ crest 1 is a rewrite of the earlier Caelestia-based shell. It uses Material 3 Ex
 - a bar with a workspace pill that morphs between workspaces, a clock, the tray, and network, audio, battery and notification indicators
 - a launcher with fuzzy app search, a calculator (start with `=`) and emoji (start with `:`)
 - notification popups and a unified dashboard with notifications, calendar, music, system stats and clipboard history
-- quick settings for Wi-Fi, Bluetooth, power profile, do not disturb and night light, plus volume and brightness sliders and media controls
+- quick settings for Wi-Fi, Bluetooth, power profile, do not disturb and night light, plus volume and brightness sliders, a volume slider for each app and media controls
+- night light on a schedule, from sunset to sunrise or between times you pick
+- battery draw in watts, battery health and capacity on the dashboard
+- the battery and codec of Bluetooth headphones in the bar
+- text capture: select part of the screen and its text is copied, read with `tesseract`
 - Bluetooth pairing from quick settings: your devices, nearby devices, battery levels, and a prompt for pairing codes and PINs, answered through `bluetoothctl` running as the pairing agent
 - on-screen displays for volume and brightness
 - a lock screen that uses `ext-session-lock` and PAM, with optional fingerprint unlock
@@ -35,7 +39,7 @@ The package installs crest to `/etc/xdg/quickshell/crest`. Settings are saved to
 
 ## Shortcuts and IPC
 
-Hyprland binds keys to crest's global shortcuts as `hl.dsp.global("crest:<name>")`. The names are `launcher`, `emoji`, `quicksettings`, `notifications`, `clearNotifs`, `session`, `lock`, `overview`, `wallpaper`, `settings`, `mediaToggle`, `mediaNext`, `mediaPrev`, `mediaStop`, `volumeUp`, `volumeDown`, `volumeMute`, `brightnessUp` and `brightnessDown`.
+Hyprland binds keys to crest's global shortcuts as `hl.dsp.global("crest:<name>")`. The names are `launcher`, `emoji`, `quicksettings`, `notifications`, `clearNotifs`, `session`, `lock`, `overview`, `wallpaper`, `settings`, `mediaToggle`, `mediaNext`, `mediaPrev`, `mediaStop`, `screenshotText`, `volumeUp`, `volumeDown`, `volumeMute`, `brightnessUp` and `brightnessDown`.
 
 Scripts can drive the same things over IPC:
 

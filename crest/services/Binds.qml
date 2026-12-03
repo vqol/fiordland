@@ -39,6 +39,7 @@ Singleton {
             capture: "screenshot menu",
             screenshotRegion: "screenshot a region",
             screenshotScreen: "screenshot the screen",
+            screenshotText: "copy text from a region",
             recordRegion: "record a region",
             volumeUp: "volume up",
             volumeDown: "volume down",

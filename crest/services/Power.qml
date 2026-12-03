@@ -15,6 +15,14 @@ Singleton {
     readonly property real level: demo ? 0.76 : (battery?.percentage ?? 0)
     readonly property bool charging: demo ? false : (battery?.state === UPowerDeviceState.Charging || battery?.state === UPowerDeviceState.FullyCharged)
     readonly property real timeLeft: demo ? 15840 : (charging ? (battery?.timeToFull ?? 0) : (battery?.timeToEmpty ?? 0))
+    // the display device is a composite, so read rate and health from the
+    // real battery. changeRate is the draw (or charge rate) in watts
+    readonly property UPowerDevice cell: demo ? null : (UPower.devices.values.find(d => d.isLaptopBattery && d.isPresent) ?? null)
+    readonly property real watts: demo ? 11.4 : Math.abs(cell?.changeRate ?? battery?.changeRate ?? 0)
+    readonly property bool healthKnown: demo || ((cell?.healthSupported ?? false) && (cell?.healthPercentage ?? 0) > 0)
+    readonly property real health: demo ? 0.91 : (cell?.healthPercentage ?? 0) / 100
+    readonly property real capacityWh: demo ? 52.3 : (cell?.energyCapacity ?? 0)
+    readonly property real energyWh: demo ? 39.7 : (cell?.energy ?? 0)
     property int demoProfile: PowerProfile.Balanced
     readonly property int profile: demo ? demoProfile : PowerProfiles.profile
     readonly property bool hasPerformance: demo || PowerProfiles.hasPerformanceProfile
