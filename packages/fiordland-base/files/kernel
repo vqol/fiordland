@@ -231,12 +231,14 @@ cmd_list() {
 }
 
 show() {
-  local k
+  local k top
   echo "running   $(uname -r)"
   for k in /boot/vmlinuz-*; do
     [ -e "$k" ] && echo "installed ${k#/boot/vmlinuz-}"
   done
-  echo "first     $(top_level | sed 's#^/boot/vmlinuz-##; s#^$#(newest)#')"
+  top=$(top_level) || true
+  top=${top#/boot/vmlinuz-}
+  echo "first     ${top:-(newest)}"
   if pacman -Q linux-fiord >/dev/null 2>&1; then
     echo "linux-fiord is installed."
   elif pacman -Si linux-fiord >/dev/null 2>&1; then

@@ -57,7 +57,7 @@ collect() {
 out=$(mktemp --suffix=.txt "${HOME:-/tmp}/fiordland-report-$(date +%Y%m%d)-XXXXXX") || exit 1
 text=$(collect)
 host=$(cat /etc/hostname 2>/dev/null || uname -n)
-user=$(id -un)
+user=${SUDO_USER:-$(id -un)}
 [ -n "$host" ] && text=${text//"$host"/HOSTNAME}
 [ -n "$user" ] && [ "$user" != root ] && text=${text//"$user"/USER}
 printf '%s\n' "$text" > "$out"
